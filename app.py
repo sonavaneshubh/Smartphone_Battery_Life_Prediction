@@ -29,7 +29,7 @@ from src.prediction import (
 
 st.set_page_config(
     page_title=APP_TITLE,
-    page_icon="ðŸ”‹",
+    page_icon=":battery:",
     layout="wide",
     initial_sidebar_state="collapsed",
 )
@@ -236,9 +236,9 @@ def render_overview(ctx):
     st.markdown(
         f"""
         <div class="hero">
-          <h1>ðŸ”‹ {APP_TITLE}</h1>
+          <h1>{APP_TITLE}</h1>
           <p>Predict smartphone battery drain and estimate remaining life using a trained machine learning model. Built for transparent, data-driven battery insights.</p>
-          <div class="hero-badge">Professional ML Dashboard • Mobile Responsive • Real Model Artifacts</div>
+          <div class="hero-badge">Professional ML Dashboard - Mobile Responsive - Real Model Artifacts</div>
         </div>
         """,
         unsafe_allow_html=True,
@@ -255,7 +255,7 @@ def render_overview(ctx):
     with c3:
         st.markdown(metric_card("Selected Model", model_name.replace("Regressor", ""), "Loaded from saved pipeline"), unsafe_allow_html=True)
     with c4:
-        st.markdown(metric_card("Test RÂ²", f"{r2:.4f}" if r2 is not None else "N/A", "Held-out session test"), unsafe_allow_html=True)
+        st.markdown(metric_card("Test R2", f"{r2:.4f}" if r2 is not None else "N/A", "Held-out session test"), unsafe_allow_html=True)
 
     st.write("")
     left, right = st.columns([1.4, 1])
@@ -271,7 +271,7 @@ def render_overview(ctx):
                 f"""
 <div class="card">
 <ul>
-<li>Average observed drain: <b>{avg_drain:.2f}% per hour</b> (range {min_drain:.2f}â€“{max_drain:.2f}%/hr).</li>
+<li>Average observed drain: <b>{avg_drain:.2f}% per hour</b> (range {min_drain:.2f}-{max_drain:.2f}%/hr).</li>
 <li>Highest average drain by network type in data: <b>{top_net}</b>.</li>
 <li>Predictions are most reliable for conditions similar to the original 3-device dataset.</li>
 <li>Model target: <b>battery drain (%/hour)</b>; remaining time is a derived estimate.</li>
@@ -287,10 +287,10 @@ def render_overview(ctx):
         st.markdown(
             """
 <div class="card">
-<p><b>Battery Life Prediction</b> â€” enter device & usage conditions to estimate drain and remaining time.</p>
-<p><b>Data Analytics</b> â€” explore distributions, correlations, and missing values.</p>
-<p><b>Model Performance</b> â€” review actual evaluation metrics and validation results.</p>
-<p><b>About Project</b> â€” workflow, stack, and limitations.</p>
+<p><b>Battery Life Prediction</b> - enter device & usage conditions to estimate drain and remaining time.</p>
+<p><b>Data Analytics</b> - explore distributions, correlations, and missing values.</p>
+<p><b>Model Performance</b> - review actual evaluation metrics and validation results.</p>
+<p><b>About Project</b> - workflow, stack, and limitations.</p>
 </div>
 """,
             unsafe_allow_html=True,
@@ -301,11 +301,11 @@ def render_overview(ctx):
         a, b = st.columns(2)
         with a:
             fig = px.histogram(processed, x=TARGET_COLUMN, nbins=20, title="Battery Drain Distribution (%/hr)", color_discrete_sequence=["#3dd6ff"])
-            st.plotly_chart(plotly_dark(fig), use_container_width=True)
+            st.plotly_chart(plotly_dark(fig), width="stretch")
         with b:
             agg = processed.groupby("network_type")[TARGET_COLUMN].mean().reset_index().sort_values(TARGET_COLUMN, ascending=False)
             fig = px.bar(agg, x="network_type", y=TARGET_COLUMN, title="Average Drain by Network Type", color=TARGET_COLUMN, color_continuous_scale=["#3dd6ff", "#7c5cff"])
-            st.plotly_chart(plotly_dark(fig), use_container_width=True)
+            st.plotly_chart(plotly_dark(fig), width="stretch")
 
     st.caption("Tip: Use the sidebar to switch pages. Predictions assume conditions remain roughly constant.")
 
@@ -349,7 +349,7 @@ def render_prediction(ctx):
             current = st.slider("Current battery level (%)", 0, 100, 75)
             brightness = st.slider("Screen brightness (%)", 0, 100, 50)
             cpu = st.slider("CPU utilization (%)", 0.0, 100.0, 25.0, 0.5)
-            temperature = st.number_input("Battery temperature (Â°C)", min_value=-10.0, max_value=80.0, value=30.0, step=0.5)
+            temperature = st.number_input("Battery temperature (C)", min_value=-10.0, max_value=80.0, value=30.0, step=0.5)
         with c2:
             apps = st.number_input("Background app count (proxy)", min_value=0, max_value=100, value=3, step=1)
             network = st.selectbox("Network type", network_options, index=0)
@@ -357,7 +357,7 @@ def render_prediction(ctx):
             threshold = st.slider("Minimum battery threshold (%)", 0, 30, 10)
 
         st.caption("Network options are limited to categories present in the dataset. Remaining time assumes constant conditions.")
-        submitted = st.form_submit_button("Predict Battery Life", type="primary", use_container_width=True)
+        submitted = st.form_submit_button("Predict Battery Life", type="primary", width="stretch")
 
     if not submitted:
         return
@@ -399,7 +399,7 @@ def render_prediction(ctx):
     st.markdown(
         f"""
 <div class="result-card">
-  <h3 style="margin-top:0;color:#ecfff6;">Prediction Result â€” {phone_label}</h3>
+  <h3 style="margin-top:0;color:#ecfff6;">Prediction Result - {phone_label}</h3>
   <p style="color:#d7efe7;margin-bottom:0;">Estimated under approximately constant usage conditions.</p>
 </div>
 """,
@@ -422,7 +422,7 @@ def render_prediction(ctx):
     fig.add_vline(x=remaining_hours, line_width=1, line_dash="dot", line_color="#9cc7ff")
     fig.add_annotation(x=remaining_hours, y=threshold, text="Estimated threshold time", showarrow=True, arrowhead=2, ax=30, ay=-40)
     fig.update_layout(title="Estimated Battery Discharge Projection", xaxis_title="Time (hours)", yaxis_title="Battery level (%)", yaxis_range=[0, 100])
-    st.plotly_chart(plotly_dark(fig), use_container_width=True)
+    st.plotly_chart(plotly_dark(fig), width="stretch")
 
     if range_warnings:
         st.warning("Some inputs are outside observed dataset ranges:\n\n- " + "\n- ".join(range_warnings))
@@ -431,11 +431,11 @@ def render_prediction(ctx):
     obs_low = float(processed["current_battery_pct"].min())
     obs_high = float(processed["current_battery_pct"].max())
     if current > obs_high or current < obs_low or threshold < obs_low or threshold > obs_high:
-        st.info(f"Projection extends beyond observed starting battery range ({obs_low:.1f}%â€“{obs_high:.1f}%). Treat as an estimate.")
+        st.info(f"Projection extends beyond observed starting battery range ({obs_low:.1f}%-{obs_high:.1f}%). Treat as an estimate.")
 
     with st.expander("See model input (exact features sent to pipeline)"):
-        st.dataframe(input_df, use_container_width=True, hide_index=True)
-    st.caption("Explanation: the ML model predicts drain rate (%/hour) from device and usage features. Time is calculated as (current âˆ’ threshold) / drain.")
+        st.dataframe(input_df, width="stretch", hide_index=True)
+    st.caption("Explanation: the ML model predicts drain rate (%/hour) from device and usage features. Time is calculated as (current - threshold) / drain.")
 
 
 def render_analytics(ctx):
@@ -455,44 +455,44 @@ def render_analytics(ctx):
         a, b = st.columns(2)
         with a:
             fig = px.histogram(processed, x=TARGET_COLUMN, nbins=20, marginal="box", title="Target: Battery Drain (%/hr)", color_discrete_sequence=["#3dd6ff"])
-            st.plotly_chart(plotly_dark(fig), use_container_width=True)
+            st.plotly_chart(plotly_dark(fig), width="stretch")
         with b:
             feat = st.selectbox("Feature distribution", [c for c in numeric_cols if c != TARGET_COLUMN], index=0)
             fig = px.histogram(processed, x=feat, nbins=20, title=f"Distribution: {feat}", color_discrete_sequence=["#7c5cff"])
-            st.plotly_chart(plotly_dark(fig), use_container_width=True)
+            st.plotly_chart(plotly_dark(fig), width="stretch")
         c, d = st.columns(2)
         with c:
             fig = px.box(processed, x="network_type", y=TARGET_COLUMN, color="network_type", title="Drain by Network Type")
-            st.plotly_chart(plotly_dark(fig), use_container_width=True)
+            st.plotly_chart(plotly_dark(fig), width="stretch")
         with d:
             fig = px.box(processed, x="device_id", y=TARGET_COLUMN, color="device_id", title="Drain by Device ID")
-            st.plotly_chart(plotly_dark(fig), use_container_width=True)
+            st.plotly_chart(plotly_dark(fig), width="stretch")
     with tab2:
         a, b = st.columns(2)
         with a:
             xfeat = st.selectbox("X-axis", [c for c in numeric_cols if c != TARGET_COLUMN], index=2, key="xrel")
             fig = px.scatter(processed, x=xfeat, y=TARGET_COLUMN, color="network_type", hover_data=["device_id", "scenario_id"], title=f"{xfeat} vs Battery Drain")
-            st.plotly_chart(plotly_dark(fig), use_container_width=True)
+            st.plotly_chart(plotly_dark(fig), width="stretch")
         with b:
             x2 = st.selectbox("Compare feature", [c for c in numeric_cols if c != TARGET_COLUMN], index=4, key="xrel2")
             fig = px.scatter(processed, x=x2, y=TARGET_COLUMN, color="device_id", size="brightness_pct", title=f"{x2} vs Battery Drain (size=brightness)", hover_data=["network_type"])
-            st.plotly_chart(plotly_dark(fig), use_container_width=True)
+            st.plotly_chart(plotly_dark(fig), width="stretch")
         fig = px.scatter_matrix(processed, dimensions=["brightness_pct","cpu_util_pct","battery_temp_c","background_app_count_proxy",TARGET_COLUMN], color="network_type", title="Feature Relationships (selected)")
         fig.update_traces(diagonal_visible=False)
-        st.plotly_chart(plotly_dark(fig), use_container_width=True)
+        st.plotly_chart(plotly_dark(fig), width="stretch")
     with tab3:
         corr = processed[numeric_cols].corr(numeric_only=True)
         fig = px.imshow(corr, text_auto=".2f", aspect="auto", color_continuous_scale="RdBu_r", origin="lower", title="Correlation Heatmap (Numeric Features)")
-        st.plotly_chart(plotly_dark(fig), use_container_width=True)
+        st.plotly_chart(plotly_dark(fig), width="stretch")
         miss = processed.isna().sum().reset_index()
         miss.columns = ["column", "missing_count"]
         miss["missing_pct"] = (miss["missing_count"] / len(processed) * 100).round(2)
         fig = px.bar(miss, x="column", y="missing_count", title="Missing Values by Column", color="missing_count", color_continuous_scale=["#35d07f","#ffb86b"])
-        st.plotly_chart(plotly_dark(fig), use_container_width=True)
-        st.dataframe(miss, use_container_width=True, hide_index=True)
+        st.plotly_chart(plotly_dark(fig), width="stretch")
+        st.dataframe(miss, width="stretch", hide_index=True)
     with tab4:
-        st.dataframe(processed.describe(include="all").T, use_container_width=True)
-        st.dataframe(processed.head(50), use_container_width=True, hide_index=True)
+        st.dataframe(processed.describe(include="all").T, width="stretch")
+        st.dataframe(processed.head(50), width="stretch", hide_index=True)
         st.download_button("Download processed CSV", data=processed.to_csv(index=False), file_name="processed_battery_data.csv", mime="text/csv")
 
 
@@ -518,19 +518,19 @@ def render_model_performance(ctx):
             val = row["Value"]
             fmt = f"{val:.4f}" if isinstance(val, (int, float, np.floating)) else str(val)
             cols[i % len(cols)].metric(label, fmt)
-        st.dataframe(metrics, use_container_width=True, hide_index=True)
+        st.dataframe(metrics, width="stretch", hide_index=True)
         st.caption("Metrics are loaded from saved evaluation artifacts (not recomputed on the full dataset in-app).")
     if comparison is not None and not comparison.empty:
         st.markdown("#### Model Comparison (Grouped Cross-Validation)")
         fmt_cols = {c: "{:.4f}" for c in ["MAE","MSE","RMSE","R2 Score"] if c in comparison.columns}
-        st.dataframe(comparison.style.format(fmt_cols), use_container_width=True)
+        st.dataframe(comparison.style.format(fmt_cols), width="stretch")
         a,b = st.columns(2)
         with a:
             fig = px.bar(comparison, x="Model", y=["MAE","RMSE"], barmode="group", title="Error Metrics by Model (lower is better)")
-            st.plotly_chart(plotly_dark(fig), use_container_width=True)
+            st.plotly_chart(plotly_dark(fig), width="stretch")
         with b:
             fig = px.bar(comparison, x="Model", y="R2 Score", title="R2 by Model (higher is better)", color="R2 Score", color_continuous_scale=["#ff7b7b","#35d07f"])
-            st.plotly_chart(plotly_dark(fig), use_container_width=True)
+            st.plotly_chart(plotly_dark(fig), width="stretch")
     a,b = st.columns(2)
     with a:
         st.markdown("#### Actual vs Predicted (Held-out Test)")
@@ -539,7 +539,7 @@ def render_model_performance(ctx):
             minv = float(min(avp["Actual Battery Drain"].min(), avp["Predicted Battery Drain"].min()))
             maxv = float(max(avp["Actual Battery Drain"].max(), avp["Predicted Battery Drain"].max()))
             fig.add_trace(go.Scatter(x=[minv,maxv], y=[minv,maxv], mode="lines", name="Ideal", line=dict(color="#ffffff", dash="dash")))
-            st.plotly_chart(plotly_dark(fig), use_container_width=True)
+            st.plotly_chart(plotly_dark(fig), width="stretch")
         else:
             st.info("actual_vs_predicted.csv not found.")
     with b:
@@ -548,22 +548,22 @@ def render_model_performance(ctx):
             resid = avp["Actual Battery Drain"] - avp["Predicted Battery Drain"]
             fig = px.scatter(x=avp["Predicted Battery Drain"], y=resid, labels={"x":"Predicted Drain (%/hr)","y":"Residual (Actual - Predicted)"}, title="Residuals vs Predicted")
             fig.add_hline(y=0, line_dash="dash", line_color="#ffb86b")
-            st.plotly_chart(plotly_dark(fig), use_container_width=True)
+            st.plotly_chart(plotly_dark(fig), width="stretch")
             fig2 = px.histogram(resid, nbins=15, title="Residual Distribution", color_discrete_sequence=["#7c5cff"])
-            st.plotly_chart(plotly_dark(fig2), use_container_width=True)
+            st.plotly_chart(plotly_dark(fig2), width="stretch")
         else:
             st.info("Residual plot unavailable (missing actual_vs_predicted.csv).")
     st.markdown("#### Unseen Device Validation (Leave-One-Device-Out)")
     if unseen is not None and not unseen.empty:
         fmt_cols = {c: "{:.4f}" for c in ["MAE","MSE","RMSE","R2 Score"] if c in unseen.columns}
-        st.dataframe(unseen.style.format(fmt_cols), use_container_width=True)
+        st.dataframe(unseen.style.format(fmt_cols), width="stretch")
         a,b = st.columns(2)
         with a:
             fig = px.bar(unseen, x="Smartphone", y=["MAE","RMSE"], barmode="group", title="Unseen-Device Error (lower is better)")
-            st.plotly_chart(plotly_dark(fig), use_container_width=True)
+            st.plotly_chart(plotly_dark(fig), width="stretch")
         with b:
             fig = px.bar(unseen, x="Smartphone", y="R2 Score", title="Unseen-Device R2", color="R2 Score", color_continuous_scale=["#ffb86b","#35d07f"])
-            st.plotly_chart(plotly_dark(fig), use_container_width=True)
+            st.plotly_chart(plotly_dark(fig), width="stretch")
         if "R2 Score" in unseen.columns:
             st.metric("Mean Unseen-Device R2", f"{float(unseen['R2 Score'].mean()):.4f}")
         st.caption("Exploratory leave-one-device-out validation within the original dataset; not external validation. R2 is not percentage accuracy.")
@@ -571,7 +571,7 @@ def render_model_performance(ctx):
         st.info("unseen_device_validation.csv not found.")
     if unseen_pred is not None and not unseen_pred.empty:
         with st.expander("Unseen-device prediction rows"):
-            st.dataframe(unseen_pred.head(100), use_container_width=True, hide_index=True)
+            st.dataframe(unseen_pred.head(100), width="stretch", hide_index=True)
 
 
 def render_about(ctx):
@@ -650,7 +650,7 @@ def main():
         st.session_state["nav_page"] = st.session_state.get("nav_top", "Overview")
 
     with st.sidebar:
-        st.markdown(f"### ?? {APP_TITLE}")
+        st.markdown(f"### {APP_TITLE}")
         st.caption("ML-powered battery drain prediction")
         st.divider()
         st.markdown("**Workspace**")
@@ -682,10 +682,10 @@ def main():
     st.markdown('<div class="card" style="padding:14px 16px; margin-bottom: 0.8rem;">', unsafe_allow_html=True)
     nav_left, nav_right = st.columns([2.2, 1])
     with nav_left:
-        st.markdown(f"**?? {APP_TITLE}**")
+        st.markdown(f"**{APP_TITLE}**")
         st.caption("Organized workspace for prediction, analytics, and model insights")
     with nav_right:
-        st.selectbox("Go to page", pages, index=current_idx, key="nav_top", on_change=_sync_nav_from_top)
+        st.selectbox("Go to page", pages, key="nav_top", on_change=_sync_nav_from_top)
     st.markdown('</div>', unsafe_allow_html=True)
 
     page_key = st.session_state.get("nav_page", "Overview")
