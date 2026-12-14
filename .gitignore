@@ -1,0 +1,21 @@
+﻿# .venv
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+*.so
+.pytest_cache/
+.mypy_cache/
+.ipynb_checkpoints/
+.DS_Store
+Thumbs.db
+*.log
+.env
+.env.*
+!.env.example
+.streamlit/secrets.toml
+
+# Office temp files
+~$*
